@@ -223,7 +223,6 @@
       margin: 0 0 8px;
     }
 
-    /* Startseiten-Galerie */
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -483,3 +482,951 @@
     <div class="container header-row">
       <div class="brand-wrap">
         <div class="app-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round">
+            <polygon points="12,3 21,8 21,16 12,21 3,16 3,8"/>
+            <polyline points="3,8 12,13 21,8"/>
+            <line x1="12" y1="13" x2="12" y2="21"/>
+          </svg>
+        </div>
+        <div>
+          <h1>MathTrainer PWA: Gerades Prisma</h1>
+          <p class="subtitle">Kapitel 4a &amp; 4b · Offline-fähig · Direktlinks &amp; Übungsgalerie</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="pill" id="netBadge" title="Offline-Status">
+          <span class="status-dot" id="netDot"></span>
+          <span id="netText">Online</span>
+        </div>
+        <div class="pill">Punkte: <strong id="points">0</strong> · Gelöst: <strong id="solved">0</strong></div>
+        <button class="hdr-btn" id="shareAppBtn" type="button">Teilen</button>
+        <button class="hdr-btn install" id="installBtn" type="button" style="display:none;">App installieren</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="tabs" aria-label="Themenbereiche">
+      <button class="tab active" data-tab="gallery" type="button">Startseite &amp; Galerie</button>
+      <button class="tab" data-tab="prisms" type="button">1. Gerade Prismen (4a)</button>
+      <button class="tab" data-tab="nets" type="button">2. Prismennetze (4a)</button>
+      <button class="tab" data-tab="volume" type="button">3. Volumen-Trainer (4b)</button>
+      <button class="tab" data-tab="text" type="button">4. Textaufgaben (4b)</button>
+      <button class="tab" data-tab="formulas" type="button">5. Formeln &amp; Checkliste</button>
+    </nav>
+
+    <main>
+      <section class="panel active" id="gallery">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">MathTrainer PWA · Direktlinks &amp; Teilen</span>
+              <h2>Übungsgalerie: Das gerade Prisma</h2>
+            </div>
+            <button class="btn outline" id="resetProgressBtn" type="button">Fortschritt zurücksetzen</button>
+          </div>
+          <p style="margin:0;color:var(--muted);">
+            Wähle ein Trainingsmodul aus oder teile einen <strong>öffentlichen Direktlink</strong> mit einem Klick – so öffnen Mitschüler oder Lehrpersonen direkt die gewünschte Aufgabe. Als PWA läuft der Trainer auch <strong>komplett ohne Internet</strong>.
+          </p>
+
+          <div class="link-bar">
+            <span class="badge">Aktueller Direktlink</span>
+            <code id="currentShareUrl"></code>
+            <button class="btn outline" id="copyCurrentUrlBtn" type="button">Link kopieren</button>
+          </div>
+
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="prisms">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">Kapitel 4a · AH 4.1 / 4b 1.1</span>
+              <h2>Gerades Prisma – ja oder nein?</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn outline" onclick="shareTopic('prisms')" type="button">Link teilen</button>
+              <button class="btn outline" id="nextBody" type="button">Neuer Körper ↻</button>
+            </div>
+          </div>
+          <p>Entscheide, ob der Körper ein <strong>gerades Prisma</strong> ist. Bei «Ja» klicke danach auf die Grund- oder Deckfläche.</p>
+          <div class="layout">
+            <div class="drawing" id="bodyDrawing"></div>
+            <div>
+              <h3 id="bodyTitle"></h3>
+              <p id="bodyHint" style="color:var(--muted)">Sind Grund- und Deckfläche kongruent und parallel? Sind alle Seitenflächen Rechtecke?</p>
+              <div class="buttons">
+                <button class="btn choice" id="bodyYes" type="button">Ja, gerades Prisma</button>
+                <button class="btn choice" id="bodyNo" type="button">Nein, kein Prisma</button>
+              </div>
+              <div id="bodyFeedback" class="feedback"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="nets">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">Kapitel 4a · AH 5.1</span>
+              <h2>Prismennetz – ja oder nein?</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn outline" onclick="shareTopic('nets')" type="button">Link teilen</button>
+              <button class="btn outline" id="nextNet" type="button">Nächstes Netz ↻</button>
+            </div>
+          </div>
+          <p>Entscheide, ob sich das Netz zu einem geraden Prisma zusammenfalten lässt.</p>
+          <div class="layout">
+            <div class="drawing" id="netDrawing"></div>
+            <div>
+              <h3 id="netTitle"></h3>
+              <p style="color:var(--muted)">Achte auf kongruente Grund- und Deckflächen sowie passende Rechtecke.</p>
+              <div class="buttons">
+                <button class="btn choice" id="netYes" type="button">Ja, funktioniert</button>
+                <button class="btn choice" id="netNo" type="button">Nein, Fehler im Netz</button>
+              </div>
+              <div id="netError" style="display:none;margin-top:14px">
+                <select id="netReason" style="width:100%">
+                  <option value="">-- Fehler auswählen --</option>
+                  <option value="mirror">Grund-/Deckfläche liegt gespiegelt falsch.</option>
+                  <option value="nonrect">Seitenflächen sind keine Rechtecke.</option>
+                  <option value="overlap">Flächen liegen auf derselben Seite.</option>
+                  <option value="edge">Kantenlängen passen nicht zusammen.</option>
+                </select>
+                <button class="btn" id="checkNet" style="margin-top:9px" type="button">Begründung prüfen</button>
+              </div>
+              <div id="netFeedback" class="feedback"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="volume">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">Kapitel 4b · AH 1.3, 1.4, 1.7</span>
+              <h2>Volumen gerader Prismen berechnen</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="shapeType">
+                <option value="mix">Alle Grundflächen</option>
+                <option value="triangle">Rechtwinkliges Dreieck</option>
+                <option value="trapez">Trapez</option>
+                <option value="rhombus">Rhombus / Drachen</option>
+                <option value="composite">Zusammengesetzte Fläche</option>
+              </select>
+              <button class="btn outline" onclick="shareTopic('volume')" type="button">Link teilen</button>
+              <button class="btn outline" id="newVolume" type="button">Neue Aufgabe ↻</button>
+            </div>
+          </div>
+          <div class="layout">
+            <div class="drawing" id="volumeDrawing"></div>
+            <div>
+              <h3 id="volumeTitle"></h3>
+              <p id="volumeDesc"></p>
+              <div class="row">
+                <label for="gInput">Grundfläche G:</label>
+                <input id="gInput" type="number" step="any" placeholder="cm²">
+                <span class="unit">cm²</span>
+              </div>
+              <div class="row">
+                <label for="vInput">Volumen V:</label>
+                <input id="vInput" type="number" step="any" placeholder="cm³">
+                <span class="unit">cm³</span>
+              </div>
+              <div class="buttons">
+                <button class="btn" id="checkVolume" type="button">Prüfen</button>
+                <button class="btn outline" id="hintVolume" type="button">Tipp</button>
+                <button class="btn outline" id="solutionVolume" type="button">Lösungsweg</button>
+              </div>
+              <div id="volumeFeedback" class="feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">Umkehraufgaben</span>
+              <h2>Fehlende Grösse berechnen</h2>
+            </div>
+            <button class="btn outline" id="newReverse" type="button">Neue Aufgabe ↻</button>
+          </div>
+          <p id="reverseDesc"></p>
+          <div class="row">
+            <label id="reverseLabel" for="reverseInput">Gesuchte Grösse:</label>
+            <input id="reverseInput" type="number" step="any">
+            <span class="unit" id="reverseUnit">cm</span>
+            <button class="btn" id="checkReverse" type="button">Prüfen</button>
+            <button class="btn outline" id="solutionReverse" type="button">Lösung</button>
+          </div>
+          <div id="reverseFeedback" class="feedback"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="text">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">Wie AH 2.1</span>
+              <h2>Das Schwimmbecken</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn outline" onclick="shareTopic('text')" type="button">Link teilen</button>
+              <button class="btn outline" id="newPool" type="button">Neue Zahlen ↻</button>
+            </div>
+          </div>
+          <div class="layout">
+            <div class="drawing" id="poolDrawing"></div>
+            <div>
+              <p id="poolDesc"></p>
+              <div class="row">
+                <label for="poolInput">Tiefste Stelle x:</label>
+                <input id="poolInput" type="number" step=".01">
+                <span class="unit">m</span>
+              </div>
+              <div class="buttons">
+                <button class="btn" id="checkPool" type="button">Prüfen</button>
+                <button class="btn outline" id="hintPool" type="button">Schritt-für-Schritt</button>
+                <button class="btn outline" id="solutionPool" type="button">Lösungsweg</button>
+              </div>
+              <div id="poolFeedback" class="feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">Wie AH 2.2</span>
+              <h2>Hausvolumen &amp; Baukosten</h2>
+            </div>
+            <button class="btn outline" id="newHouse" type="button">Neue Zahlen ↻</button>
+          </div>
+          <div class="layout">
+            <div class="drawing" id="houseDrawing"></div>
+            <div>
+              <p id="houseDesc"></p>
+              <div class="row">
+                <label for="houseVol">Gesamtvolumen:</label>
+                <input id="houseVol" type="number" step="1">
+                <span class="unit">m³</span>
+              </div>
+              <div class="row">
+                <label for="houseCost">Baukosten:</label>
+                <input id="houseCost" type="number" step="1">
+                <span class="unit">CHF</span>
+              </div>
+              <div class="buttons">
+                <button class="btn" id="checkHouse" type="button">Prüfen</button>
+                <button class="btn outline" id="solutionHouse" type="button">Lösungsweg</button>
+              </div>
+              <div id="houseFeedback" class="feedback"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="formulas">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="badge">Prüfungs-Checkliste</span>
+              <h2>Was du sicher können musst</h2>
+            </div>
+            <button class="btn outline" onclick="shareTopic('formulas')" type="button">Link teilen</button>
+          </div>
+          <ul class="checklist">
+            <li><input type="checkbox" id="c1"><label for="c1"><strong>Gerade Prismen erkennen:</strong> Kongruente, parallele Grund- und Deckfläche; Seitenflächen Rechtecke.</label></li>
+            <li><input type="checkbox" id="c2"><label for="c2"><strong>Grundfläche und Höhe markieren:</strong> h ist der Abstand zwischen Grund- und Deckfläche.</label></li>
+            <li><input type="checkbox" id="c3"><label for="c3"><strong>Prismennetze prüfen:</strong> Grund- und Deckfläche müssen deckungsgleich zusammenpassen.</label></li>
+            <li><input type="checkbox" id="c4"><label for="c4"><strong>Volumen anwenden:</strong> V = G · h, G = V : h und h = V : G.</label></li>
+            <li><input type="checkbox" id="c5"><label for="c5"><strong>Flächen &amp; Pythagoras:</strong> Dreieck, Trapez, Rhombus/Drachen und rechtwinklige Dreiecke.</label></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge">Formelsammlung</span>
+          <h2>Wichtige Formeln auf einen Blick</h2>
+          <div class="formula-grid">
+            <div class="formula"><strong>Senkrechtes Prisma</strong><div class="formula-math">V = G · h</div><div class="formula-math">M = u · h</div><div class="formula-math">S = 2G + M</div></div>
+            <div class="formula"><strong>Dreieck</strong><div class="formula-math">A = (g · h)/2</div><div class="formula-math">A_recht = (a · b)/2</div></div>
+            <div class="formula"><strong>Trapez</strong><div class="formula-math">m = (a+c)/2</div><div class="formula-math">A = m · h</div></div>
+            <div class="formula"><strong>Rhombus / Drachen</strong><div class="formula-math">A = (e · f)/2</div></div>
+            <div class="formula"><strong>Pythagoras</strong><div class="formula-math">a² + b² = c²</div></div>
+            <div class="formula"><strong>Hohlmasse</strong><div class="formula-math">1 m³ = 1000 l</div><div class="formula-math">1 dm³ = 1 l</div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================
+       1. PWA MANIFEST, SERVICE WORKER & OFFLINE-SPEICHERUNG
+       ========================================================== */
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
+        <rect width="512" height="512" rx="112" fill="url(#g)"/>
+        <polygon points="256,88 416,176 416,336 256,424 96,336 96,176" fill="none" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
+        <polyline points="96,176 256,264 416,176" fill="none" stroke="#93c5fd" stroke-width="24" stroke-linejoin="round"/>
+        <line x1="256" y1="264" x2="256" y2="424" stroke="#93c5fd" stroke-width="24"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: 'MathTrainer PWA – Gerades Prisma',
+        short_name: 'MathTrainer',
+        description: 'Interaktiver Prüfungstrainer für Kapitel 4a & 4b (Gerades Prisma) mit Offline-Modus.',
+        start_url: location.href.split('#')[0],
+        display: 'standalone',
+        background_color: '#f1f5f9',
+        theme_color: '#1e3a8a',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE = 'mathtrainer-prisma-v1';
+          self.addEventListener('install', e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(() => {}));
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', e => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', e => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              caches.match(e.request).then(cached => {
+                const net = fetch(e.request).then(res => {
+                  const copy = res.clone();
+                  caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => cached);
+                return cached || net;
+              })
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        showToast('Tippe im Browser-Menü auf «Zum Home-Bildschirm».');
+        return;
+      }
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      document.getElementById('netDot').classList.toggle('offline', !online);
+      document.getElementById('netText').textContent = online ? 'Online' : 'Offline bereit';
+    }
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
+    updateNetworkBadge();
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    /* ==========================================================
+       2. ÖFFENTLICHE DIREKTLINKS, TEILEN & STARTSEITEN-GALERIE
+       ========================================================== */
+    const TOPICS = [
+      {
+        id: 'prisms',
+        badge: 'Kapitel 4a · Empfohlen',
+        title: '1. Gerade Prismen erkennen',
+        desc: 'Erkenne liegende, T-förmige und schiefe Körper und markiere Grund- & Deckfläche interaktiv.'
+      },
+      {
+        id: 'nets',
+        badge: 'Kapitel 4a · Raumvorstellung',
+        title: '2. Prismennetze prüfen',
+        desc: 'Prüfe, ob sich ein Netz falten lässt, und bestimme gespiegelte oder schiefe Fehler.'
+      },
+      {
+        id: 'volume',
+        badge: 'Kapitel 4b · Kernkompetenz',
+        title: '3. Volumen & Umkehraufgaben',
+        desc: 'Berechne G und V für Dreieck, Trapez, Rhombus und zusammengesetzte Grundflächen.'
+      },
+      {
+        id: 'text',
+        badge: 'Kapitel 4b · Prüfungsniveau',
+        title: '4. Textaufgaben (Becken & Haus)',
+        desc: 'Löse mehrstufige Sachaufgaben zu Schwimmbecken und Hausvolumen mit Baukosten.'
+      },
+      {
+        id: 'formulas',
+        badge: 'Spickzettel & Checkliste',
+        title: '5. Formelsammlung & Checkliste',
+        desc: 'Alle Formeln zu V, M, S, Trapez, Pythagoras und Hohlmassen übersichtlich bereit.'
+      }
+    ];
+
+    function getTopicShareUrl(topicId) {
+      const url = new URL(window.location.href);
+      if (!topicId || topicId === 'gallery') {
+        url.searchParams.delete('thema');
+      } else {
+        url.searchParams.set('thema', topicId);
+      }
+      return url.toString();
+    }
+
+    function activateTab(tabId, updateUrl = true) {
+      const validIds = ['gallery', ...TOPICS.map(t => t.id)];
+      const target = validIds.includes(tabId) ? tabId : 'gallery';
+
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === target));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === target));
+
+      const shareUrl = getTopicShareUrl(target);
+      const urlBox = document.getElementById('currentShareUrl');
+      if (urlBox) urlBox.textContent = shareUrl;
+
+      if (updateUrl && window.history && window.history.replaceState) {
+        try {
+          window.history.replaceState(null, '', shareUrl);
+        } catch (e) {}
+      }
+    }
+
+    async function shareTopic(topicId) {
+      const url = getTopicShareUrl(topicId);
+      const topic = TOPICS.find(t => t.id === topicId);
+      const title = topic ? `MathTrainer: ${topic.title}` : 'MathTrainer PWA – Gerades Prisma';
+      const text = topic
+        ? `Übe jetzt «${topic.title}» direkt im MathTrainer:`
+        : 'Prüfungstrainer für das gerade Prisma (Kapitel 4a & 4b):';
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          return;
+        } catch (e) {}
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('Öffentlicher Direktlink in die Zwischenablage kopiert!');
+          return;
+        } catch (e) {}
+      }
+      prompt('Direktlink kopieren:', url);
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      if (!grid) return;
+      grid.innerHTML = TOPICS.map(t => `
+        <article class="gallery-card">
+          <div>
+            <div class="gallery-card-top">
+              <span class="badge">${t.badge}</span>
+            </div>
+            <h3>${t.title}</h3>
+            <p>${t.desc}</p>
+          </div>
+          <div class="gallery-actions">
+            <button class="btn" type="button" onclick="activateTab('${t.id}')">Jetzt üben</button>
+            <button class="btn outline" type="button" onclick="shareTopic('${t.id}')">Teilen</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('shareAppBtn').onclick = () => {
+      const activeTab = document.querySelector('.tab.active')?.dataset.tab || 'gallery';
+      shareTopic(activeTab);
+    };
+    document.getElementById('copyCurrentUrlBtn').onclick = () => shareTopic('gallery');
+
+    /* ==========================================================
+       3. FORTSCHRITT SPEICHERN & AUFGABEN-LOGIK
+       ========================================================== */
+    const STORAGE_KEY = 'mathtrainer_prisma_state_v1';
+    let points = 0;
+    let solved = 0;
+    const done = new Set();
+
+    function saveState() {
+      try {
+        const checks = {};
+        ['c1', 'c2', 'c3', 'c4', 'c5'].forEach(id => {
+          checks[id] = document.getElementById(id).checked;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          points,
+          solved,
+          done: Array.from(done),
+          checks
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        points = Number(data.points) || 0;
+        solved = Number(data.solved) || 0;
+        (data.done || []).forEach(id => done.add(id));
+        if (data.checks) {
+          Object.entries(data.checks).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el) el.checked = Boolean(val);
+          });
+        }
+      } catch (e) {}
+      document.getElementById('points').textContent = points;
+      document.getElementById('solved').textContent = solved;
+    }
+
+    ['c1', 'c2', 'c3', 'c4', 'c5'].forEach(id => {
+      document.getElementById(id).addEventListener('change', saveState);
+    });
+
+    document.getElementById('resetProgressBtn').onclick = () => {
+      points = 0;
+      solved = 0;
+      done.clear();
+      ['c1', 'c2', 'c3', 'c4', 'c5'].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
+      document.getElementById('points').textContent = '0';
+      document.getElementById('solved').textContent = '0';
+      saveState();
+      showToast('Punkte und Checkliste zurückgesetzt.');
+    };
+
+    function score(id, n = 1) {
+      if (!done.has(id)) {
+        done.add(id);
+        points += n;
+        solved++;
+        document.getElementById('points').textContent = points;
+        document.getElementById('solved').textContent = solved;
+        saveState();
+      }
+    }
+
+    function feedback(id, type, html) {
+      const el = document.getElementById(id);
+      el.className = 'feedback show ' + type;
+      el.innerHTML = html;
+    }
+
+    function hide(id) {
+      const el = document.getElementById(id);
+      el.className = 'feedback';
+      el.innerHTML = '';
+    }
+
+    function close(a, b, t = 0.02) {
+      return !isNaN(a) && !isNaN(b) && Math.abs(a - b) <= Math.max(t, Math.abs(b) * 0.01);
+    }
+
+    document.querySelectorAll('.tab').forEach(b => {
+      b.onclick = () => activateTab(b.dataset.tab);
+    });
+
+    const bodies = [
+      {
+        id: 'b1',
+        prism: true,
+        title: 'Dreiseitiges liegendes Prisma',
+        reason: 'Die Vorder- und Rückseite sind kongruente Dreiecke. Die Seitenflächen sind Rechtecke.',
+        svg: '<svg viewBox="0 0 260 210"><polygon class="interactive" data-base="true" points="45,75 150,75 100,155" fill="#fff" stroke="#1e293b" stroke-width="2.4"/><polygon points="45,75 110,35 215,35 150,75" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><polygon points="150,75 215,35 165,115 100,155" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/><polygon points="45,75 110,35 165,115 100,155" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/></svg>'
+      },
+      {
+        id: 'b2',
+        prism: false,
+        title: 'Pyramidenstumpf',
+        reason: 'Grund- und Deckfläche sind nicht kongruent. Die Seitenflächen sind Trapeze.',
+        svg: '<svg viewBox="0 0 260 210"><polygon points="85,35 175,35 195,55 65,55" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><polygon points="65,55 195,55 230,165 30,165" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/><line x1="85" y1="35" x2="30" y2="165" stroke="#64748b" stroke-dasharray="4,3"/><line x1="175" y1="35" x2="230" y2="165" stroke="#64748b" stroke-dasharray="4,3"/></svg>'
+      },
+      {
+        id: 'b3',
+        prism: true,
+        title: 'T-förmiges gerades Prisma',
+        reason: 'Die Vorder- und Rückfläche sind kongruente T-Flächen. Alle Seitenflächen sind Rechtecke.',
+        svg: '<svg viewBox="0 0 260 210"><polygon class="interactive" data-base="true" points="35,65 155,65 155,95 115,95 115,175 75,175 75,95 35,95" fill="#fff" stroke="#1e293b" stroke-width="2.4"/><polygon points="35,65 80,40 200,40 155,65" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><polygon points="155,65 200,40 200,70 155,95" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/><polygon points="115,95 155,95 200,70 160,70" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/></svg>'
+      },
+      {
+        id: 'b4',
+        prism: false,
+        title: 'Schiefes Prisma',
+        reason: 'Die Seitenkanten stehen nicht senkrecht auf der Grundfläche. Die Seitenflächen sind keine Rechtecke.',
+        svg: '<svg viewBox="0 0 260 210"><polygon points="85,45 185,45 145,165 45,165" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/><polygon points="85,45 125,25 225,25 185,45" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><polygon points="185,45 225,25 185,145 145,165" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/><line x1="45" y1="165" x2="85" y2="45" stroke="#64748b" stroke-dasharray="4,3"/></svg>'
+      }
+    ];
+    let bodyIndex = 0;
+    let step = false;
+
+    function renderBody() {
+      const b = bodies[bodyIndex];
+      step = false;
+      document.getElementById('bodyTitle').textContent = b.title;
+      document.getElementById('bodyDrawing').innerHTML = b.svg;
+      hide('bodyFeedback');
+      document.querySelectorAll('#bodyDrawing .interactive').forEach(f => {
+        f.onclick = () => {
+          if (!step || !b.prism) return;
+          if (f.dataset.base === 'true') {
+            f.setAttribute('fill', '#f472b6');
+            feedback('bodyFeedback', 'ok', '<strong>Perfekt!</strong> ' + b.reason);
+            score(b.id);
+          } else {
+            feedback('bodyFeedback', 'err', 'Das ist eine Seitenfläche. Klicke auf Grund- oder Deckfläche.');
+          }
+        };
+      });
+    }
+
+    document.getElementById('bodyYes').onclick = () => {
+      const b = bodies[bodyIndex];
+      if (b.prism) {
+        step = true;
+        feedback('bodyFeedback', 'hint', 'Richtig erkannt. Klicke jetzt auf die <strong>Grund- oder Deckfläche</strong>.');
+      } else {
+        feedback('bodyFeedback', 'err', 'Nicht ganz. ' + b.reason);
+      }
+    };
+
+    document.getElementById('bodyNo').onclick = () => {
+      const b = bodies[bodyIndex];
+      if (!b.prism) {
+        feedback('bodyFeedback', 'ok', '<strong>Richtig!</strong> ' + b.reason);
+        score(b.id);
+      } else {
+        feedback('bodyFeedback', 'err', 'Doch, das ist ein gerades Prisma. ' + b.reason);
+      }
+    };
+
+    document.getElementById('nextBody').onclick = () => {
+      bodyIndex = (bodyIndex + 1) % bodies.length;
+      renderBody();
+    };
+
+    const nets = [
+      {
+        id: 'n1',
+        valid: true,
+        title: 'Dreiseitiges Prisma',
+        reason: '',
+        text: 'Die Mantelfläche besteht aus drei Rechtecken. Die beiden Dreiecke liegen gegenüber.',
+        svg: '<svg viewBox="0 0 260 210"><rect x="45" y="75" width="50" height="65" fill="#fff" stroke="#1e293b" stroke-width="2"/><rect x="95" y="75" width="60" height="65" fill="#fff" stroke="#1e293b" stroke-width="2"/><rect x="155" y="75" width="50" height="65" fill="#fff" stroke="#1e293b" stroke-width="2"/><polygon points="95,75 155,75 125,35" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/><polygon points="95,140 155,140 125,180" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/></svg>'
+      },
+      {
+        id: 'n2',
+        valid: false,
+        title: 'Asymmetrisches Dreiecksnetz',
+        reason: 'mirror',
+        text: 'Das untere Dreieck liegt nicht passend gespiegelt. Die Flächen decken sich nicht.',
+        svg: '<svg viewBox="0 0 260 210"><rect x="45" y="75" width="50" height="60" fill="#fff" stroke="#1e293b" stroke-width="2"/><rect x="95" y="75" width="60" height="60" fill="#fff" stroke="#1e293b" stroke-width="2"/><rect x="155" y="75" width="78" height="60" fill="#fff" stroke="#1e293b" stroke-width="2"/><polygon points="95,75 155,75 95,25" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/><polygon points="95,135 155,135 155,185" fill="#fecaca" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4,2"/></svg>'
+      },
+      {
+        id: 'n3',
+        valid: false,
+        title: 'Netz mit schiefen Seitenflächen',
+        reason: 'nonrect',
+        text: 'Zwei Seitenflächen sind Trapeze statt Rechtecke. Es entsteht kein gerades Prisma.',
+        svg: '<svg viewBox="0 0 260 210"><polygon points="45,65 95,75 95,135 45,145" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/><rect x="95" y="75" width="60" height="60" fill="#fff" stroke="#1e293b" stroke-width="2"/><polygon points="155,75 215,65 215,145 155,135" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/><polygon points="95,75 155,75 125,30" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/><polygon points="95,135 155,135 125,180" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/></svg>'
+      }
+    ];
+    let netIndex = 0;
+
+    function renderNet() {
+      const n = nets[netIndex];
+      document.getElementById('netTitle').textContent = n.title;
+      document.getElementById('netDrawing').innerHTML = n.svg;
+      document.getElementById('netError').style.display = 'none';
+      document.getElementById('netReason').value = '';
+      hide('netFeedback');
+    }
+
+    document.getElementById('netYes').onclick = () => {
+      const n = nets[netIndex];
+      document.getElementById('netError').style.display = 'none';
+      if (n.valid) {
+        feedback('netFeedback', 'ok', '<strong>Korrekt!</strong> ' + n.text);
+        score(n.id);
+      } else {
+        feedback('netFeedback', 'err', 'Dieses Netz funktioniert nicht. Wähle «Nein» und prüfe den Fehler.');
+      }
+    };
+
+    document.getElementById('netNo').onclick = () => {
+      const n = nets[netIndex];
+      if (!n.valid) {
+        document.getElementById('netError').style.display = 'block';
+        feedback('netFeedback', 'hint', 'Richtig erkannt. Wähle jetzt die passende Begründung.');
+      } else {
+        feedback('netFeedback', 'err', 'Doch, dieses Netz ergibt ein gerades Prisma.');
+      }
+    };
+
+    document.getElementById('checkNet').onclick = () => {
+      const n = nets[netIndex];
+      const v = document.getElementById('netReason').value;
+      if (!v) {
+        feedback('netFeedback', 'hint', 'Bitte wähle zuerst eine Begründung.');
+      } else if (v === n.reason) {
+        feedback('netFeedback', 'ok', '<strong>Genau richtig!</strong> ' + n.text);
+        score(n.id);
+      } else {
+        feedback('netFeedback', 'err', 'Nicht ganz. ' + n.text);
+      }
+    };
+
+    document.getElementById('nextNet').onclick = () => {
+      netIndex = (netIndex + 1) % nets.length;
+      renderNet();
+    };
+
+    let volCounter = 0;
+    let currentVolume;
+    function rand(a, b) {
+      return Math.floor(Math.random() * (b - a + 1)) + a;
+    }
+
+    function newVolume() {
+      volCounter++;
+      hide('volumeFeedback');
+      document.getElementById('gInput').value = '';
+      document.getElementById('vInput').value = '';
+      const filter = document.getElementById('shapeType').value;
+      const types = ['triangle', 'trapez', 'rhombus', 'composite'];
+      const type = filter === 'mix' ? types[rand(0, types.length - 1)] : filter;
+      let G, V, title, desc, hint, solution, svg;
+
+      if (type === 'triangle') {
+        const ts = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]];
+        const t = ts[rand(0, ts.length - 1)];
+        const h = rand(10, 25);
+        G = (t[0] * t[1]) / 2;
+        V = G * h;
+        title = 'Rechtwinkliges Dreieck';
+        desc = `Katheten d = ${t[0]} cm und e = ${t[1]} cm. Prismenhöhe h = ${h} cm.`;
+        hint = 'G = (d · e)/2, danach V = G · h.';
+        solution = `G = (${t[0]} · ${t[1]}) : 2 = ${G} cm²<br>V = ${G} · ${h} = ${V} cm³`;
+        svg = `<svg viewBox="0 0 260 200"><polygon points="45,155 135,155 45,85" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/><polygon points="45,85 115,40 205,110 135,155" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/><path d="M45 143L57 143L57 155" fill="none" stroke="#2563eb" stroke-width="2"/><text x="18" y="125" font-size="12">d=${t[0]}</text><text x="80" y="172" font-size="12">e=${t[1]}</text><text x="175" y="145" font-size="12" fill="#2563eb">h=${h}</text></svg>`;
+      } else if (type === 'trapez') {
+        const a = rand(12, 18);
+        const c = rand(6, a - 3);
+        const ht = rand(6, 10);
+        const hp = rand(10, 20);
+        G = ((a + c) / 2) * ht;
+        V = G * hp;
+        title = 'Trapez-Grundfläche';
+        desc = `Parallele Seiten a = ${a} cm und c = ${c} cm, Trapezhöhe h = ${ht} cm, Prismenhöhe h = ${hp} cm.`;
+        hint = 'G = ((a+c)/2) · h_Trapez';
+        solution = `G = ((${a}+${c})/2) · ${ht} = ${G} cm²<br>V = ${G} · ${hp} = ${V} cm³`;
+        svg = `<svg viewBox="0 0 260 200"><polygon points="40,155 160,155 140,95 60,95" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/><polygon points="60,95 105,65 185,65 140,95" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/><polygon points="140,95 185,65 205,125 160,155" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><text x="90" y="172" font-size="12">a=${a}</text><text x="92" y="89" font-size="12">c=${c}</text><text x="188" y="148" font-size="12" fill="#2563eb">h=${hp}</text></svg>`;
+      } else if (type === 'rhombus') {
+        const e = rand(4, 10) * 2;
+        const f = rand(4, 10) * 2;
+        const h = rand(10, 25);
+        G = (e * f) / 2;
+        V = G * h;
+        title = 'Rhombus / Drachen';
+        desc = `Diagonalen e = ${e} cm und f = ${f} cm. Prismenhöhe h = ${h} cm.`;
+        hint = 'G = (e · f)/2';
+        solution = `G = (${e} · ${f}) : 2 = ${G} cm²<br>V = ${G} · ${h} = ${V} cm³`;
+        svg = `<svg viewBox="0 0 260 200"><polygon points="50,65 130,35 210,65 130,95" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/><line x1="50" y1="65" x2="210" y2="65" stroke="#2563eb" stroke-dasharray="3,2"/><line x1="130" y1="35" x2="130" y2="95" stroke="#2563eb" stroke-dasharray="3,2"/><line x1="50" y1="65" x2="50" y2="145" stroke="#1e293b" stroke-width="2"/><line x1="130" y1="95" x2="130" y2="175" stroke="#1e293b" stroke-width="2"/><line x1="210" y1="65" x2="210" y2="145" stroke="#1e293b" stroke-width="2"/><polyline points="50,145 130,175 210,145" fill="none" stroke="#1e293b" stroke-width="2"/><text x="138" y="61" font-size="12" fill="#2563eb">e=${e}</text><text x="112" y="53" font-size="12" fill="#2563eb">f=${f}</text></svg>`;
+      } else {
+        const w = rand(12, 18);
+        const ht = rand(7, 11);
+        const cw = rand(4, 7);
+        const ch = rand(3, ht - 2);
+        const h = rand(15, 25);
+        G = w * ht - cw * ch;
+        V = G * h;
+        title = 'Zusammengesetzte Fläche';
+        desc = `Grosses Rechteck ${w} cm × ${ht} cm, Ausschnitt ${cw} cm × ${ch} cm. Prismenhöhe h = ${h} cm.`;
+        hint = 'G = grosses Rechteck − ausgeschnittenes Rechteck';
+        solution = `G = ${w * ht} - ${cw * ch} = ${G} cm²<br>V = ${G} · ${h} = ${V} cm³`;
+        svg = `<svg viewBox="0 0 260 200"><polygon points="35,85 155,85 155,165 115,165 115,125 75,125 75,165 35,165" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/><polygon points="35,85 85,50 205,50 155,85" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/><polygon points="155,85 205,50 205,130 155,165" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><text x="82" y="80" font-size="12">${w}×${ht}</text><text x="82" y="152" font-size="11" fill="#2563eb">${cw}×${ch}</text></svg>`;
+      }
+
+      currentVolume = { id: 'v' + volCounter, G, V, hint, solution };
+      document.getElementById('volumeTitle').textContent = title;
+      document.getElementById('volumeDesc').textContent = desc;
+      document.getElementById('volumeDrawing').innerHTML = svg;
+    }
+
+    document.getElementById('shapeType').onchange = newVolume;
+    document.getElementById('newVolume').onclick = newVolume;
+    document.getElementById('checkVolume').onclick = () => {
+      const g = parseFloat(document.getElementById('gInput').value);
+      const v = parseFloat(document.getElementById('vInput').value);
+      const og = close(g, currentVolume.G);
+      const ov = close(v, currentVolume.V);
+      if (og && ov) {
+        feedback('volumeFeedback', 'ok', '<strong>Hervorragend!</strong> G = ' + currentVolume.G + ' cm² und V = ' + currentVolume.V + ' cm³.');
+        score(currentVolume.id, 2);
+      } else if (og) {
+        feedback('volumeFeedback', 'hint', 'Grundfläche stimmt. Multipliziere G jetzt mit der Prismenhöhe.');
+      } else {
+        feedback('volumeFeedback', 'err', 'Noch nicht richtig. Nutze «Tipp» oder den Lösungsweg.');
+      }
+    };
+    document.getElementById('hintVolume').onclick = () => feedback('volumeFeedback', 'hint', currentVolume.hint);
+    document.getElementById('solutionVolume').onclick = () => feedback('volumeFeedback', 'ok', '<strong>Lösungsweg:</strong><br>' + currentVolume.solution);
+
+    let reverseCounter = 0;
+    let currentReverse;
+    function newReverse() {
+      reverseCounter++;
+      hide('reverseFeedback');
+      document.getElementById('reverseInput').value = '';
+      const h = rand(8, 28);
+      const G = rand(30, 140);
+      const V = G * h;
+      currentReverse = { id: 'r' + reverseCounter, answer: h, solution: `h = V : G = ${V} : ${G} = ${h} cm` };
+      document.getElementById('reverseDesc').innerHTML = `Ein Prisma hat G = <strong>${G} cm²</strong> und V = <strong>${V} cm³</strong>. Berechne die Höhe h.`;
+      document.getElementById('reverseLabel').textContent = 'Höhe h:';
+      document.getElementById('reverseUnit').textContent = 'cm';
+    }
+    document.getElementById('newReverse').onclick = newReverse;
+    document.getElementById('checkReverse').onclick = () => {
+      const v = parseFloat(document.getElementById('reverseInput').value);
+      if (close(v, currentReverse.answer)) {
+        feedback('reverseFeedback', 'ok', '<strong>Richtig!</strong> ' + currentReverse.solution);
+        score(currentReverse.id);
+      } else {
+        feedback('reverseFeedback', 'err', 'Denke an h = V : G.');
+      }
+    };
+    document.getElementById('solutionReverse').onclick = () => feedback('reverseFeedback', 'ok', currentReverse.solution);
+
+    let poolCounter = 0;
+    let currentPool;
+    function newPool() {
+      poolCounter++;
+      hide('poolFeedback');
+      document.getElementById('poolInput').value = '';
+      const cfg = [
+        { w: 10, l1: 8, l2: 8, sh: 1.2, dp: 2.4 },
+        { w: 10, l1: 6, l2: 10, sh: 1, dp: 2.6 },
+        { w: 8, l1: 7.5, l2: 7.5, sh: 1.2, dp: 2.8 }
+      ][(poolCounter - 1) % 3];
+      const vq = cfg.l1 * cfg.w * cfg.sh;
+      const vt = cfg.l1 * cfg.w * cfg.sh + (((cfg.sh + cfg.dp) / 2) * cfg.l2) * cfg.w;
+      currentPool = { ...cfg, vq, vt };
+      document.getElementById('poolDesc').innerHTML = `Das Becken ist <strong>${cfg.w} m</strong> breit. Der flache Teil ist <strong>${cfg.l1} m</strong> lang und <strong>${cfg.sh} m</strong> tief. Der hintere Teil ist <strong>${cfg.l2} m</strong> lang. Insgesamt passen <strong>${vt.toFixed(2)} m³</strong> Wasser hinein. Wie tief ist die tiefste Stelle x?`;
+      document.getElementById('poolDrawing').innerHTML = `<svg viewBox="0 0 280 190"><polygon points="35,45 125,45 125,90 35,90" fill="#e0f2fe" stroke="#1e293b" stroke-width="2"/><polygon points="125,45 225,45 225,145 125,90" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/><text x="68" y="40" font-size="12">${cfg.l1} m</text><text x="165" y="40" font-size="12">${cfg.l2} m</text><text x="208" y="102" font-size="14" fill="#b91c1c" font-weight="bold">x</text><text x="236" y="148" font-size="11" fill="#2563eb">Breite ${cfg.w} m</text></svg>`;
+    }
+    document.getElementById('newPool').onclick = newPool;
+    document.getElementById('checkPool').onclick = () => {
+      const v = parseFloat(document.getElementById('poolInput').value);
+      if (close(v, currentPool.dp, 0.02)) {
+        feedback('poolFeedback', 'ok', '<strong>Richtig!</strong> x = ' + currentPool.dp + ' m.');
+        score('pool' + poolCounter, 3);
+      } else {
+        feedback('poolFeedback', 'err', 'Noch nicht ganz. Trenne Quader und Trapez-Prisma.');
+      }
+    };
+    document.getElementById('hintPool').onclick = () => feedback('poolFeedback', 'hint', `1. Quader vorne: ${currentPool.l1} · ${currentPool.w} · ${currentPool.sh} = ${currentPool.vq} m³.<br>2. Ziehe ihn vom Gesamtvolumen ab.<br>3. Teile durch die Breite und löse die Trapezformel nach x auf.`);
+    document.getElementById('solutionPool').onclick = () => feedback('poolFeedback', 'ok', `<strong>Lösungsweg:</strong><br>Gesamtvolumen - Quader = Trapez-Prisma.<br>Trapezfläche = Volumen : Breite.<br>Mittellinie m = (x + ${currentPool.sh}) : 2.<br><strong>x = ${currentPool.dp} m</strong>`);
+
+    let houseCounter = 0;
+    let currentHouse;
+    function newHouse() {
+      houseCounter++;
+      hide('houseFeedback');
+      document.getElementById('houseVol').value = '';
+      document.getElementById('houseCost').value = '';
+      const cfg = [
+        { h1: 16, h2: 9, w: 24, d: 18, a: 15, b: 20, price: 600 },
+        { h1: 14, h2: 7, w: 24, d: 15, a: 15, b: 20, price: 650 }
+      ][(houseCounter - 1) % 2];
+      const vb = ((cfg.h1 + cfg.h2) / 2) * cfg.w * cfg.d;
+      const vr = ((cfg.a * cfg.b) / 2) * cfg.d;
+      const total = vb + vr;
+      const cost = total * cfg.price;
+      currentHouse = { ...cfg, total, cost, vb, vr };
+      document.getElementById('houseDesc').innerHTML = `Das Haus ist unten <strong>${cfg.h1} m</strong> links bzw. <strong>${cfg.h2} m</strong> rechts hoch, <strong>${cfg.w} m</strong> breit und <strong>${cfg.d} m</strong> tief. Die Dachfläche ist ein rechtwinkliges Dreieck. Baupreis: <strong>CHF ${cfg.price} pro m³</strong>.`;
+      document.getElementById('houseDrawing').innerHTML = `<svg viewBox="0 0 280 200"><polygon points="40,165 170,165 170,115 40,80" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><polygon points="40,80 170,115 88,36" fill="#dbeafe" stroke="#1e293b" stroke-width="2"/><polygon points="88,36 135,18 217,97 170,115" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/><path d="M82 42L89 48L95 41" fill="none" stroke="#2563eb" stroke-width="2"/><text x="8" y="130" font-size="11">${cfg.h1} m</text><text x="174" y="145" font-size="11">${cfg.h2} m</text><text x="90" y="180" font-size="11">${cfg.w} m</text><text x="196" y="168" font-size="11" fill="#2563eb">${cfg.d} m</text></svg>`;
+    }
+    document.getElementById('newHouse').onclick = newHouse;
+    document.getElementById('checkHouse').onclick = () => {
+      const v = parseFloat(document.getElementById('houseVol').value);
+      const c = parseFloat(document.getElementById('houseCost').value);
+      const ov = close(v, currentHouse.total, 1);
+      const oc = close(c, currentHouse.cost, 10);
+      if (ov && oc) {
+        feedback('houseFeedback', 'ok', '<strong>Ausgezeichnet!</strong> Gesamtvolumen ' + currentHouse.total + ' m³ und Kosten CHF ' + currentHouse.cost.toLocaleString('de-CH') + '.');
+        score('house' + houseCounter, 3);
+      } else if (ov) {
+        feedback('houseFeedback', 'hint', 'Das Volumen stimmt. Multipliziere es mit dem Preis pro m³.');
+      } else {
+        feedback('houseFeedback', 'err', 'Berechne zuerst Trapez-Prisma und Dach-Prisma getrennt.');
+      }
+    };
+    document.getElementById('solutionHouse').onclick = () => {
+      const h = currentHouse;
+      feedback('houseFeedback', 'ok', `<strong>Lösungsweg:</strong><br>Unterer Teil: ((${h.h1}+${h.h2})/2) · ${h.w} · ${h.d} = ${h.vb} m³<br>Dachteil: (${h.a} · ${h.b}/2) · ${h.d} = ${h.vr} m³<br>Gesamt: ${h.total} m³<br>Kosten: CHF ${h.cost.toLocaleString('de-CH')}`);
+    };
+
+    /* Initialisierung */
+    loadState();
+    renderGallery();
+    renderBody();
+    renderNet();
+    newVolume();
+    newReverse();
+    newPool();
+    newHouse();
+
+    const initialTopic = new URLSearchParams(window.location.search).get('thema') || 'gallery';
+    activateTab(initialTopic, false);
+  </script>
+</body>
+</html>
